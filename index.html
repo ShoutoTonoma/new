@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Студенттердің туған күндері</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .today-date {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .birthday-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            animation: celebration 2s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .birthday-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent, 
+                rgba(255,215,0,0.1), 
+                transparent);
+            animation: sparkle 3s linear infinite;
+        }
+
+        .birthday-card h2 {
+            color: #d4af37;
+            font-size: 2rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .student-name {
+            font-size: 1.5rem;
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .birthday-date {
+            text-align: center;
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .congratulation {
+            background: linear-gradient(45deg, #ff9a9e, #fecfef);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            color: #2c3e50;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .no-birthdays {
+            text-align: center;
+            color: white;
+            font-size: 1.3rem;
+            background: rgba(255,255,255,0.1);
+            padding: 40px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .upcoming-section {
+            margin-top: 40px;
+        }
+
+        .upcoming-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .upcoming-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .upcoming-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .days-until {
+            background: linear-gradient(45deg, #43cea2, #185a9d);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .section-title {
+            color: white;
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        @keyframes celebration {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes sparkle {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(0deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(360deg); }
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff6b6b;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        .confetti:nth-child(odd) {
+            background: #4ecdc4;
+            animation-delay: -1s;
+        }
+
+        .confetti:nth-child(3n) {
+            background: #45b7d1;
+            animation-delay: -2s;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .birthday-card {
+                padding: 20px;
+                margin: 15px 0;
+            }
+            
+            .upcoming-card {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Студенттердің туған күндері 🎂</h1>
+            <div class="today-date" id="today-date"></div>
+        </div>
+
+        <div id="today-birthdays"></div>
+        
+        <div class="upcoming-section">
+            <h2 class="section-title">📅 Жақын арадағы туған күндер</h2>
+            <div id="upcoming-birthdays"></div>
+        </div>
+    </div>
+
+    <script>
+        const students = [
+            { name: "Айбар Қалбек Бүркітұлы", date: "02.05" },
+            { name: "Алдаберген Жан", date: "05.02" },
+            { name: "Алтынова Қаракөз Жеңісқызы", date: "12.01" },
+            { name: "Амангосов Али Болатұлы", date: "28.09" },
+            { name: "Әмитжанова Ақмерей Талғатқызы", date: "05.10" },
+            { name: "Бағдатов Азат Төребайұлы", date: "30.03" },
+            { name: "Бақыт Тілек Арманұлы", date: "11.08" },
+            { name: "Бектібай Диас", date: "02.08" },
+            { name: "Бисембаев Мирас Тасыкнбайұлы", date: "20.01" },
+            { name: "Бірлік Нұрасыл Мәдиұлы", date: "22.03" },
+            { name: "Джапаров Ануар Қанатович", date: "28.04" },
+            { name: "Жақсымбет Ислам Жасланұлы", date: "17.09" },
+            { name: "Жангазин Ержан Мұратұлы", date: "22.01" },
+            { name: "Жангелді Дәулет Нурлыбекұлы", date: "21.03" },
+            { name: "Жаңабай Арнат Қанатұлы", date: "20.07" },
+            { name: "Изматова Айман Нурбаевна", date: "10.09" },
+            { name: "Қартанбаев Бақдаулет Ақалмасұлы", date: "25.04" },
+            { name: "Нұрбаева Назерке Сұлтанбекқызы", date: "30.06" },
+            { name: "Сағынтаев Нүртілеу Айболатұлы", date: "15.05" },
+            { name: "Серік Олжас Мақсат", date: "31.05" },
+            { name: "Тұрганбаева Наргиз Нұркенқызы", date: "27.07" },
+            { name: "Шутанов Аян Серикович", date: "01.12" },
+            { name: "Айтқали Дәулетхан Сүлейменұлы", date: "01.02" },
+            { name: "Қолғанатов Асқар Ғабитұлы", date: "20.12" },
+            { name: "Сұлтан Нұрдәулет Асылбекұлы", date: "31.03" },
+            { name: "Алтынбаева Дана Алтынбекқызы", date: "16.07" },
+            { name: "Каржауп Анаргул Санаткызы", date: "24.04" }
+        ];
+
+        const congratulations = [
+            "🎉 Туған күніңізбен құттықтаймыз! Денсаулық, бақыт және табыс тілейміз! 🎂✨",
+            "🌟 Сіздің туған күніңіз - ерекше күн! Барлық арман-тілектеріңіз орындалсын! 🎈🎁",
+            "🎊 Туған күніңіз құтты болсын! Өмірде жарқын сәттер мен көңілді күндер болсын! 🌈💝",
+            "🎂 Қасиетті туған күніңізбен! Бақыт пен қуаныш әрдайым жаныңызда болсын! 🎉🌸",
+            "✨ Туған күніңіз мереке болсын! Жетістіктер мен жеңістер тілейміз! 🏆🎈"
+        ];
+
+        function getTodayString() {
+            const today = new Date();
+            const day = String(today.getDate()).padStart(2, '0');
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            return `${day}.${month}`;
+        }
+
+        function formatDate(dateStr) {
+            const months = [
+                'қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым',
+                'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'
+            ];
+            const [day, month] = dateStr.split('.');
+            return `${parseInt(day)} ${months[parseInt(month) - 1]}`;
+        }
+
+        function getDaysUntilBirthday(dateStr) {
+            const today = new Date();
+            const [day, month] = dateStr.split('.').map(num => parseInt(num));
+            const thisYear = today.getFullYear();
+            const birthday = new Date(thisYear, month - 1, day);
+            
+            if (birthday < today) {
+                birthday.setFullYear(thisYear + 1);
+            }
+            
+            const diffTime = birthday - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays;
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+
+        function displayTodayBirthdays() {
+            const today = getTodayString();
+            const todayBirthdays = students.filter(student => student.date === today);
+            const container = document.getElementById('today-birthdays');
+            
+            if (todayBirthdays.length > 0) {
+                createConfetti();
+                container.innerHTML = todayBirthdays.map(student => `
+                    <div class="birthday-card">
+                        <h2>🎉 БҮГІН ТУҒАН КҮН! 🎂</h2>
+                        <div class="student-name">${student.name}</div>
+                        <div class="birthday-date">📅 ${formatDate(student.date)}</div>
+                        <div class="congratulation">
+                            ${congratulations[Math.floor(Math.random() * congratulations.length)]}
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = `
+                    <div class="no-birthdays">
+                        📅 Бүгін туған күн жоқ
+                    </div>
+                `;
+            }
+        }
+
+        function displayUpcomingBirthdays() {
+            const today = getTodayString();
+            const upcoming = students
+                .filter(student => student.date !== today)
+                .map(student => ({
+                    ...student,
+                    daysUntil: getDaysUntilBirthday(student.date)
+                }))
+                .sort((a, b) => a.daysUntil - b.daysUntil)
+                .slice(0, 10);
+
+            const container = document.getElementById('upcoming-birthdays');
+            container.innerHTML = upcoming.map(student => `
+                <div class="upcoming-card">
+                    <div>
+                        <div class="upcoming-name">${student.name}</div>
+                        <div class="upcoming-date">📅 ${formatDate(student.date)}</div>
+                    </div>
+                    <div class="days-until">
+                        ${student.daysUntil === 0 ? 'Бүгін!' : `${student.daysUntil} күн`}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateTodayDate() {
+            const today = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'long'
+            };
+            document.getElementById('today-date').textContent = 
+                `Бүгін: ${today.toLocaleDateString('kk-KZ', options)}`;
+        }
+
+        // Инициализация приложения
+        updateTodayDate();
+        displayTodayBirthdays();
+        displayUpcomingBirthdays();
+
+        // Обновление каждую минуту для проверки нового дня
+        setInterval(() => {
+            updateTodayDate();
+            displayTodayBirthdays();
+            displayUpcomingBirthdays();
+        }, 60000);
+    </script>
+</body>
+</html>
